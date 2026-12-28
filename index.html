@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07131f">
+  <meta name="description" content="Meet TrueClock: a free, open-source desktop clock for Windows, Linux and macOS with alarms, countdown timer, stopwatch, calendar, world clock and task management.">
+  <meta name="keywords" content="free desktop clock, desktop clock app, alarm clock for PC, countdown timer, stopwatch, world clock, calendar app, task manager, Windows clock, Linux clock, macOS clock, TrueClock">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TrueClock — One Clock. Your Whole Day.">
+  <meta property="og:description" content="A free all-in-one desktop clock and productivity app for Windows, Linux and macOS.">
+  <meta property="og:image" content="https://raw.githubusercontent.com/farhan-DevCraft/TrueClock/main/screenshots/Clock.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>TrueClock — Free Desktop Clock, Alarms, Timer & Stopwatch</title>
+  <link rel="canonical" href="https://farhan-devcraft.github.io/TrueClock/">
+  <link rel="icon" href="https://raw.githubusercontent.com/farhan-DevCraft/TrueClock/main/trueclock.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "TrueClock",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Windows, Linux, macOS",
+    "description": "A free, open-source desktop clock and productivity app with alarms, countdown timer, stopwatch, calendar, world clock and task management.",
+    "softwareVersion": "1.2.4",
+    "license": "https://opensource.org/license/mit",
+    "downloadUrl": "https://github.com/farhan-DevCraft/TrueClock/releases",
+    "author": {"@type": "Person", "name": "Farhan DevCraft", "url": "https://github.com/farhan-DevCraft"}
+  }
+  </script>
+  <style>
+    :root{--bg:#07131f;--panel:#0d1d2b;--panel2:#102536;--text:#edf7f8;--muted:#9bb0bb;--line:rgba(177,211,220,.13);--mint:#72f0cb;--cyan:#6bc9f5;--purple:#a99aff;--radius:22px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 75% 0%,rgba(30,104,111,.22),transparent 36%),radial-gradient(ellipse at 8% 30%,rgba(52,79,140,.18),transparent 32%),var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;line-height:1.65}a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 42px));margin:auto}
+    .nav{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;font:700 22px "Space Grotesk",sans-serif;letter-spacing:-.7px}.brand-mark{width:39px;height:39px;border-radius:13px;background:linear-gradient(135deg,var(--mint),var(--cyan));display:grid;place-items:center;color:#07131f;font-size:21px;box-shadow:0 7px 28px #72f0cb35}.navlinks{display:flex;gap:27px;color:var(--muted);font-size:13px}.navlinks a:hover{color:var(--mint)}.nav-cta,.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 19px;border-radius:12px;font-weight:700;font-size:14px;transition:.2s}.nav-cta,.btn.primary{background:var(--mint);color:#062018;box-shadow:0 8px 26px #72f0cb20}.nav-cta:hover,.btn.primary:hover{transform:translateY(-2px);filter:brightness(1.05)}.btn.secondary{border:1px solid #b5d3dc35;background:#ffffff08;color:var(--text)}.btn.secondary:hover{border-color:var(--mint);color:var(--mint)}
+    .hero{padding:82px 0 74px;display:grid;grid-template-columns:1fr 1.05fr;gap:55px;align-items:center}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--mint);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.dot{width:7px;height:7px;background:var(--mint);border-radius:50%;box-shadow:0 0 12px var(--mint)}h1,h2,h3,p{margin-top:0}h1{font:700 clamp(42px,5.3vw,67px)/1.07 "Space Grotesk",sans-serif;letter-spacing:-3px;margin:18px 0 21px}h1 span{background:linear-gradient(90deg,var(--mint),var(--cyan));background-clip:text;-webkit-background-clip:text;color:transparent}.hero-copy{font-size:17px;color:var(--muted);max-width:510px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin:29px 0 25px}.micro{font-size:12px;color:#829ba7}.micro b{color:#d8e9eb}.visual{position:relative}.visual:before{content:"";position:absolute;inset:10% 5%;background:linear-gradient(135deg,#72f0cb22,#6bc9f522);filter:blur(55px);border-radius:50%}.screen{position:relative;padding:11px;border:1px solid #a9d8db2b;border-radius:20px;background:linear-gradient(145deg,#173244,#0b1926);box-shadow:0 28px 90px #0008;transform:rotate(1.2deg)}.screen img{width:100%;display:block;border-radius:12px}.float-card{position:absolute;right:-22px;bottom:-25px;background:#102638;border:1px solid #b8e3df35;padding:13px 17px;border-radius:14px;box-shadow:0 14px 40px #0007;font-size:12px;color:var(--muted)}.float-card strong{display:block;color:var(--mint);font-size:14px}
+    .trust{display:flex;gap:13px;flex-wrap:wrap;padding:18px 0 25px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}.trust span{padding:7px 12px;border:1px solid var(--line);border-radius:30px;background:#ffffff04}
+    section{padding:84px 0}.section-head{text-align:center;max-width:680px;margin:0 auto 38px}.kicker{color:var(--mint);font-size:11px;letter-spacing:1.7px;text-transform:uppercase;font-weight:800}.section-head h2{font:700 clamp(30px,4vw,43px)/1.15 "Space Grotesk",sans-serif;letter-spacing:-1.6px;margin:12px 0}.section-head p{color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.feature{padding:24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#102536b8,#0b1a27b8);min-height:190px;transition:.2s}.feature:hover{transform:translateY(-4px);border-color:#72f0cb60}.ico{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:#72f0cb16;margin-bottom:17px}.feature h3{font:600 17px "Space Grotesk",sans-serif;margin-bottom:7px}.feature p{font-size:13px;color:var(--muted);margin:0}
+    .showcase{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center}.showcase-card{background:linear-gradient(145deg,#102536,#0a1925);border:1px solid var(--line);border-radius:22px;padding:12px}.showcase-card img{width:100%;display:block;border-radius:13px}.showcase-copy h2{font:700 36px/1.15 "Space Grotesk";letter-spacing:-1.4px}.showcase-copy p{color:var(--muted)}.ticks{list-style:none;padding:0;margin:20px 0}.ticks li{margin:10px 0;color:#c6d9df;font-size:14px}.ticks li:before{content:"✓";color:var(--mint);font-weight:800;margin-right:10px}
+    .download{border:1px solid #72f0cb30;border-radius:26px;padding:45px;background:radial-gradient(ellipse at 90% 0%,#72f0cb18,transparent 45%),linear-gradient(135deg,#102a37,#0d1b2a)}.download h2{font:700 38px "Space Grotesk";letter-spacing:-1.3px;margin-bottom:8px}.download p{color:var(--muted)}.platforms{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin:25px 0}.platform{border:1px solid var(--line);background:#07172280;border-radius:15px;padding:18px}.platform strong{display:block;font-size:14px}.platform small{color:var(--muted)}.platform .symbol{font-size:22px;margin-bottom:7px}.faq{max-width:800px;margin:auto}.faq details{border-bottom:1px solid var(--line);padding:19px 2px}.faq summary{cursor:pointer;font-weight:700}.faq details p{color:var(--muted);font-size:14px;margin:12px 0 0}.footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:12px}.footer-inner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.footer a{color:var(--mint)}
+    @media(max-width:850px){.hero{grid-template-columns:1fr;gap:38px;padding-top:58px}.visual{max-width:650px}.grid{grid-template-columns:repeat(2,1fr)}.showcase{grid-template-columns:1fr}.showcase-copy{order:-1}.navlinks{display:none}}
+    @media(max-width:560px){.wrap{width:min(100% - 30px,1120px)}.hero{padding:48px 0}.hero-copy{font-size:15px}h1{letter-spacing:-2px}.grid,.platforms{grid-template-columns:1fr}.feature{min-height:0}.download{padding:27px 20px}.download h2{font-size:30px}.float-card{right:-5px}.section-head h2{letter-spacing:-1px}section{padding:62px 0}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+  </style>
+</head>
+<body>
+<header class="wrap nav">
+  <a class="brand" href="#top" aria-label="TrueClock home"><span class="brand-mark">◷</span> TrueClock</a>
+  <nav class="navlinks" aria-label="Main navigation"><a href="#features">Features</a><a href="#experience">Screenshots</a><a href="#download">Download</a><a href="#faq">FAQ</a></nav>
+  <a class="nav-cta" href="https://github.com/farhan-DevCraft/TrueClock/releases">Get TrueClock ↗</a>
+</header>
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <div class="eyebrow"><span class="dot"></span> Your time, beautifully organized</div>
+      <h1>One clock.<br><span>Your whole day.</span></h1>
+      <p class="hero-copy">Meet TrueClock — a free, open-source desktop clock that brings your alarms, timer, stopwatch, calendar, world clock and daily tasks together in one thoughtfully designed app.</p>
+      <div class="actions"><a class="btn primary" href="https://github.com/farhan-DevCraft/TrueClock/releases">↓ Download for desktop</a><a class="btn secondary" href="#features">Explore features&nbsp; →</a></div>
+      <div class="micro"><b>Free &amp; open source</b> · Windows, Linux &amp; macOS · MIT License</div>
+    </div>
+    <div class="visual"><div class="screen"><img src="https://raw.githubusercontent.com/farhan-DevCraft/TrueClock/main/screenshots/Clock.webp" alt="TrueClock desktop clock interface showing digital and analog clock with calendar" fetchpriority="high"></div><div class="float-card"><strong>All in one place</strong>Clock · Calendar · Productivity</div></div>
+  </div>
+  <div class="wrap trust"><span>✦ No subscription</span><span>◉ Local-first data storage</span><span>⌘ Customizable themes</span><span>↗ Open-source project</span></div>
+
+  <section id="features" class="wrap">
+    <div class="section-head"><div class="kicker">Everything in sync</div><h2>More than just a desktop clock</h2><p>All the everyday time tools you reach for, gathered into one clean and customizable desktop experience.</p></div>
+    <div class="grid">
+      <article class="feature"><div class="ico">◷</div><h3>Digital &amp; Analog Clock</h3><p>Clear digital time, a custom analog face, 12/24-hour formats, seconds and date display.</p></article>
+      <article class="feature"><div class="ico">◫</div><h3>Interactive Calendar</h3><p>Browse months, select dates and keep the current day easy to spot.</p></article>
+      <article class="feature"><div class="ico">⏳</div><h3>Countdown Timer</h3><p>Set custom durations, use quick presets, pause and resume, and get completion alerts.</p></article>
+      <article class="feature"><div class="ico">⏱</div><h3>Precision Stopwatch</h3><p>Track elapsed time with centisecond display, lap recording and lap comparisons.</p></article>
+      <article class="feature"><div class="ico">♧</div><h3>Smart Alarms</h3><p>Create multiple labeled alarms, repeat them on weekdays, snooze and choose alert sounds.</p></article>
+      <article class="feature"><div class="ico">◎</div><h3>World Clock</h3><p>Follow multiple cities and time zones, including daylight-saving changes.</p></article>
+      <article class="feature"><div class="ico">✓</div><h3>Task Management</h3><p>Organize tasks with categories, priorities, due dates, recurring tasks and status filters.</p></article>
+      <article class="feature"><div class="ico">◐</div><h3>Themes &amp; Personalization</h3><p>Choose light or dark mode, accent colors and clock display preferences.</p></article>
+      <article class="feature"><div class="ico">▣</div><h3>System Tray</h3><p>Keep TrueClock available in the background and restore its window when you need it.</p></article>
+    </div>
+  </section>
+
+  <section id="experience" class="wrap">
+    <div class="showcase">
+      <div class="showcase-card"><img src="https://raw.githubusercontent.com/farhan-DevCraft/TrueClock/main/screenshots/clock-stopwatch.webp" alt="TrueClock stopwatch interface with elapsed time and lap recording" loading="lazy"></div>
+      <div class="showcase-copy"><div class="kicker">Made for everyday flow</div><h2>Stay focused.<br>Keep your rhythm.</h2><p>From a quick countdown to tracking laps or checking another time zone, TrueClock keeps useful tools close at hand.</p><ul class="ticks"><li>Designed for everyday desktop use</li><li>Core features work offline</li><li>Settings and tasks stored locally by default</li><li>Free and open source under the MIT License</li></ul><a class="btn secondary" href="https://github.com/farhan-DevCraft/TrueClock">View source on GitHub ↗</a></div>
+    </div>
+  </section>
+
+  <section id="download" class="wrap">
+    <div class="download">
+      <div class="kicker">Ready when you are</div><h2>Make every second count.</h2><p>Choose the release package for your operating system from the official GitHub Releases page.</p>
+      <div class="platforms">
+        <div class="platform"><div class="symbol">⊞</div><strong>Windows</strong><small>Windows 10 / 11 / LTSC</small></div>
+        <div class="platform"><div class="symbol">🐧</div><strong>Linux</strong><small>Standalone Linux package</small></div>
+        <div class="platform"><div class="symbol">⌘</div><strong>macOS</strong><small>macOS application package</small></div>
+      </div>
+      <a class="btn primary" href="https://github.com/farhan-DevCraft/TrueClock/releases">View latest downloads ↗</a>
+      <p class="micro" style="margin:15px 0 0">Latest release listed on GitHub: v1.2.4. Download availability may change with future releases.</p>
+    </div>
+  </section>
+
+  <section id="faq" class="wrap">
+    <div class="section-head"><div class="kicker">Good to know</div><h2>Frequently asked questions</h2></div>
+    <div class="faq">
+      <details><summary>Is TrueClock free?</summary><p>Yes. TrueClock is a free, open-source project distributed under the MIT License.</p></details>
+      <details><summary>Which operating systems does it support?</summary><p>TrueClock is designed for Windows, Linux and macOS. Check the official Releases page for the latest packages available for each platform.</p></details>
+      <details><summary>Does TrueClock need an internet connection?</summary><p>Its core clock and productivity features are designed to work offline. World-clock time-zone behavior uses the time-zone data available to the application.</p></details>
+      <details><summary>Where is my data stored?</summary><p>TrueClock uses local data storage by default. Settings, alarms and tasks are stored on your computer rather than requiring an online account.</p></details>
+      <details><summary>Where can I report a bug or suggest a feature?</summary><p>Visit the project’s GitHub Issues page to report problems or share suggestions.</p></details>
+    </div>
+  </section>
+</main>
+<footer class="footer"><div class="wrap footer-inner"><span>© <span id="year">2026</span> TrueClock · Made with care by Farhan DevCraft</span><span><a href="https://github.com/farhan-DevCraft/TrueClock">GitHub</a> · <a href="https://github.com/farhan-DevCraft/TrueClock/releases">Downloads</a> · <a href="https://github.com/farhan-DevCraft/TrueClock/issues">Support</a></span></div></footer>
+<script>document.getElementById("year").textContent=new Date().getFullYear();</script>
+</body>
+</html>
