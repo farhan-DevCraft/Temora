@@ -198,28 +198,65 @@ class SettingsView(QWidget):
         
 
     def _build_task_settings(self) -> Card:
-        card = self._section("Task behavior", "Choose how long completed tasks stay in the confirmed list and when daily tasks reset.")
+        card = self._section(
+            "Tasks",
+            "Retention of completed items, default reset clock, and list card size.",
+        )
+
         self._task_retention_spin = QSpinBox()
         self._task_retention_spin.setRange(1, 86400)
-        self._task_retention_spin.setSuffix(" seconds")
-        self._task_retention_spin.setFixedWidth(130)
-        self._task_retention_spin.valueChanged.connect(lambda value: self._set("task_confirmed_seconds", int(value)))
-        row = QHBoxLayout(); row.addWidget(self._muted("Regular tasks")); row.addWidget(self._task_retention_spin); row.addStretch(1)
+        self._task_retention_spin.setSuffix(" s")
+        self._task_retention_spin.setFixedWidth(110)
+        self._task_retention_spin.valueChanged.connect(
+            lambda value: self._set("task_confirmed_seconds", int(value))
+        )
+        row = QHBoxLayout()
+        row.setSpacing(10)
+        row.addWidget(self._muted("Confirmed (one-off)"))
+        row.addWidget(self._task_retention_spin)
+        row.addStretch(1)
         card.body().addLayout(row)
 
         self._daily_retention_spin = QSpinBox()
         self._daily_retention_spin.setRange(1, 86400)
-        self._daily_retention_spin.setSuffix(" seconds")
-        self._daily_retention_spin.setFixedWidth(130)
-        self._daily_retention_spin.valueChanged.connect(lambda value: self._set("daily_task_confirmed_seconds", int(value)))
-        row = QHBoxLayout(); row.addWidget(self._muted("Daily tasks")); row.addWidget(self._daily_retention_spin); row.addStretch(1)
+        self._daily_retention_spin.setSuffix(" s")
+        self._daily_retention_spin.setFixedWidth(110)
+        self._daily_retention_spin.valueChanged.connect(
+            lambda value: self._set("daily_task_confirmed_seconds", int(value))
+        )
+        row = QHBoxLayout()
+        row.setSpacing(10)
+        row.addWidget(self._muted("Confirmed (recurring)"))
+        row.addWidget(self._daily_retention_spin)
+        row.addStretch(1)
         card.body().addLayout(row)
 
         self._daily_reset_edit = QTimeEdit()
         self._daily_reset_edit.setDisplayFormat("HH:mm")
         self._daily_reset_edit.setFixedWidth(100)
-        self._daily_reset_edit.timeChanged.connect(lambda value: self._set("daily_task_reset_time", value.toString("HH:mm")))
-        row = QHBoxLayout(); row.addWidget(self._muted("Default daily reset")); row.addWidget(self._daily_reset_edit); row.addStretch(1)
+        self._daily_reset_edit.timeChanged.connect(
+            lambda value: self._set("daily_task_reset_time", value.toString("HH:mm"))
+        )
+        row = QHBoxLayout()
+        row.setSpacing(10)
+        row.addWidget(self._muted("Default reset time"))
+        row.addWidget(self._daily_reset_edit)
+        row.addStretch(1)
+        card.body().addLayout(row)
+
+        self._task_height_spin = QSpinBox()
+        self._task_height_spin.setRange(56, 140)
+        self._task_height_spin.setSuffix(" px")
+        self._task_height_spin.setFixedWidth(110)
+        self._task_height_spin.setToolTip("Height of each task row in the Tasks list.")
+        self._task_height_spin.valueChanged.connect(
+            lambda value: self._set("task_card_height", int(value))
+        )
+        row = QHBoxLayout()
+        row.setSpacing(10)
+        row.addWidget(self._muted("Task card height"))
+        row.addWidget(self._task_height_spin)
+        row.addStretch(1)
         card.body().addLayout(row)
         return card
 
@@ -422,6 +459,12 @@ class SettingsView(QWidget):
                 self._daily_reset_edit.setTime(QTime(hour, minute))
             except (ValueError, TypeError):
                 self._daily_reset_edit.setTime(QTime(6, 0))
+            try:
+                self._task_height_spin.setValue(
+                    max(56, min(140, int(self._settings.get("task_card_height", 78))))
+                )
+            except (TypeError, ValueError):
+                self._task_height_spin.setValue(78)
 
             week = self._settings.get("first_day_of_week", "monday")
             self._week_combo.setCurrentIndex(max(0, self._week_combo.findData(week)))

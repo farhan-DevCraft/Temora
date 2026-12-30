@@ -115,7 +115,7 @@ class ToggleSwitch(QAbstractButton):
         self._offset = 0.0
 
         self._animation = QVariantAnimation(self)
-        self._animation.setDuration(170)
+        self._animation.setDuration(220)
         self._animation.setEasingCurve(QEasingCurve.Type.OutCubic)
         self._animation.valueChanged.connect(self._on_animated)
 

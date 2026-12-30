@@ -1,6 +1,21 @@
 # Changelog
 
+## [1.3.0] - 2026-12-31
+
+### Added
+- Recurring tasks can reset every 1–5 days (including every 2 days ≈ 48 hours) at a chosen reset time.
+- Task list card height is configurable in Settings → Tasks.
+- Multiple independent countdown timers on the Timer page (add / remove panels).
+- Smooth pixel scrolling on the Tasks list.
+
+### Changed
+- Tasks page layout gives the task list roughly 60–75% of the vertical space (compact header and overview).
+- Settings sections are clearer; Tasks settings include retention, default reset time, and card height.
+- Toggle-switch animation duration slightly refined for a smoother feel.
+- Waiting-tab label is now "Waiting reset" to cover multi-day schedules.
+
 ## [1.2.4] - 2026-12-25
+ - 2026-12-25
 
 ### Fixed
 - Keep the application launchable when a configured removable-drive storage folder is missing or temporarily read-only.

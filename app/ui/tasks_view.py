@@ -93,9 +93,25 @@ class TaskEditorDialog(QDialog):
         root.addLayout(fields)
         root.addWidget(self._field("Due date (optional)", self.due_input))
 
-        self.daily_input = QCheckBox("Repeat this task every day")
+        self.daily_input = QCheckBox("Repeat this task on a schedule")
         self.daily_input.setChecked(bool(task.is_daily) if task else False)
         root.addWidget(self.daily_input)
+
+        interval_row = QHBoxLayout()
+        interval_row.setSpacing(10)
+        self.interval_input = QComboBox()
+        self.interval_input.addItem("Every day", 1)
+        self.interval_input.addItem("Every 2 days (~48h)", 2)
+        self.interval_input.addItem("Every 3 days", 3)
+        self.interval_input.addItem("Every 4 days", 4)
+        self.interval_input.addItem("Every 5 days", 5)
+        if task and task.is_daily:
+            idx = self.interval_input.findData(max(1, min(5, int(getattr(task, "reset_interval_days", 1) or 1))))
+            if idx >= 0:
+                self.interval_input.setCurrentIndex(idx)
+        self.interval_input.setEnabled(self.daily_input.isChecked())
+        interval_row.addWidget(self.interval_input, 1)
+
         self.reset_time_input = QTimeEdit()
         self.reset_time_input.setDisplayFormat("HH:mm")
         reset_text = task.reset_time if task else default_reset_time
@@ -105,8 +121,11 @@ class TaskEditorDialog(QDialog):
         except (ValueError, TypeError):
             self.reset_time_input.setTime(QTime(6, 0))
         self.reset_time_input.setEnabled(self.daily_input.isChecked())
+        interval_row.addWidget(self.reset_time_input)
+
+        self.daily_input.toggled.connect(self.interval_input.setEnabled)
         self.daily_input.toggled.connect(self.reset_time_input.setEnabled)
-        root.addWidget(self._field("Daily reset time", self.reset_time_input))
+        root.addWidget(self._field("Repeat every · reset time", self._wrap_layout(interval_row)))
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel | QDialogButtonBox.StandardButton.Save)
         buttons.accepted.connect(self._accept_if_valid)
@@ -115,6 +134,12 @@ class TaskEditorDialog(QDialog):
         save_button.setObjectName("primary")
         root.addWidget(buttons)
         self.title_input.setFocus()
+
+    @staticmethod
+    def _wrap_layout(layout: QHBoxLayout) -> QWidget:
+        w = QWidget()
+        w.setLayout(layout)
+        return w
 
     @staticmethod
     def _field(label: str, control: QWidget) -> QWidget:
@@ -135,8 +160,13 @@ class TaskEditorDialog(QDialog):
             return
         self.accept()
 
-    def values(self) -> tuple[str, str, str, str, bool, str]:
+    def values(self) -> tuple[str, str, str, str, bool, str, int]:
         due = "" if self.due_input.date() == self.due_input.minimumDate() else self.due_input.date().toString("yyyy-MM-dd")
+        interval = self.interval_input.currentData()
+        try:
+            interval = max(1, min(5, int(interval)))
+        except (TypeError, ValueError):
+            interval = 1
         return (
             self.title_input.text().strip(),
             self.category_input.currentText(),
@@ -144,6 +174,7 @@ class TaskEditorDialog(QDialog):
             due,
             self.daily_input.isChecked(),
             self.reset_time_input.time().toString("HH:mm"),
+            interval,
         )
 
 
@@ -154,17 +185,26 @@ class TaskCard(QFrame):
     edit_requested = Signal(str)
     delete_requested = Signal(str)
 
-    def __init__(self, task: Task, theme: ThemeManager, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        task: Task,
+        theme: ThemeManager,
+        parent: QWidget | None = None,
+        card_height: int = 78,
+    ) -> None:
         super().__init__(parent)
         self.task = task
         self._theme = theme
         self.setObjectName("taskCard")
-        self.setMinimumHeight(78)
+        height = max(56, min(140, int(card_height or 78)))
+        self.setMinimumHeight(height)
+        self.setMaximumHeight(height + 24)
         self.setProperty("completed", task.completed)
 
+        vpad = max(8, min(18, height // 6))
         row = QHBoxLayout(self)
-        row.setContentsMargins(18, 16, 16, 16)
-        row.setSpacing(14)
+        row.setContentsMargins(16, vpad, 14, vpad)
+        row.setSpacing(12)
 
         self.check_button = QPushButton("✓" if task.completed else "")
         self.check_button.setObjectName("taskCheck")
@@ -177,7 +217,7 @@ class TaskCard(QFrame):
         row.addWidget(self.check_button, 0, Qt.AlignmentFlag.AlignVCenter)
 
         text_column = QVBoxLayout()
-        text_column.setSpacing(4)
+        text_column.setSpacing(3)
         self.title_label = QLabel(task.title)
 
         self.title_label.setAlignment(
@@ -185,8 +225,9 @@ class TaskCard(QFrame):
             Qt.AlignmentFlag.AlignVCenter
         )
 
-        self.title_label.setStyleSheet("""
-            font-size: 18px;
+        font_px = 16 if height < 70 else 18
+        self.title_label.setStyleSheet(f"""
+            font-size: {font_px}px;
             font-weight: 600;
         """)
         self.title_label.setObjectName("taskTitleDone" if task.completed else "taskTitle")
@@ -199,7 +240,7 @@ class TaskCard(QFrame):
         category.setObjectName("taskMeta")
         meta.addWidget(category)
         if task.is_daily:
-            daily_badge = QLabel(f"Daily · reset {task.reset_time}")
+            daily_badge = QLabel(task.reset_label())
             daily_badge.setObjectName("taskMeta")
             meta.addWidget(daily_badge)
         if task.due_date:
@@ -244,21 +285,36 @@ class TasksView(QWidget):
         self._service = service
         self._theme = theme
         self._filter = "All"
+        self._card_height = 78
+        if service._settings is not None:
+            try:
+                self._card_height = max(56, min(140, int(service._settings.get("task_card_height", 78))))
+            except (TypeError, ValueError):
+                self._card_height = 78
         self._build_ui()
         self._service.changed.connect(self.refresh)
         self._theme.theme_changed.connect(self._refresh_theme)
+        if service._settings is not None:
+            service._settings.changed.connect(self._on_setting_changed)
         self.refresh()
+
+    def _on_setting_changed(self, key: str, value: object) -> None:
+        if key == "task_card_height":
+            try:
+                self._card_height = max(56, min(140, int(value)))
+            except (TypeError, ValueError):
+                self._card_height = 78
+            self.refresh()
 
     def _build_ui(self) -> None:
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
-        root.setSpacing(9)
+        root.setSpacing(6)
 
-        # Keep the page heading clear, but reserve most of the window for the
-        # actual task workspace rather than a stack of dashboard cards.
+        # Compact header so the task list can occupy ~60–75% of the page.
         header = QHBoxLayout()
         title_column = QVBoxLayout()
-        title_column.setSpacing(2)
+        title_column.setSpacing(0)
         title = QLabel("My Tasks")
         title.setObjectName("h1")
         subtitle = QLabel("Stay focused. Get things done.")
@@ -272,14 +328,13 @@ class TasksView(QWidget):
         header.addWidget(self.today_label, 0, Qt.AlignmentFlag.AlignVCenter)
         root.addLayout(header)
 
-        # One slim overview replaces the two tall statistic cards and the
-        # separate progress panel. All information remains visible.
+        # Slim overview strip.
         overview = QFrame()
         overview.setObjectName("taskOverview")
-        overview.setMinimumHeight(58)
+        overview.setMaximumHeight(52)
         overview_layout = QHBoxLayout(overview)
-        overview_layout.setContentsMargins(15, 8, 15, 8)
-        overview_layout.setSpacing(13)
+        overview_layout.setContentsMargins(12, 6, 12, 6)
+        overview_layout.setSpacing(10)
 
         total_column = QVBoxLayout()
         total_column.setSpacing(0)
@@ -332,9 +387,9 @@ class TasksView(QWidget):
         overview_layout.addLayout(progress_column, 1)
         root.addWidget(overview)
 
-        # Search and remaining count share one compact toolbar.
+        # Compact toolbar.
         controls = QHBoxLayout()
-        controls.setSpacing(12)
+        controls.setSpacing(10)
         section_title = QLabel("Your tasks")
         section_title.setObjectName("h3")
         self.remaining_label = QLabel("0 remaining")
@@ -348,16 +403,17 @@ class TasksView(QWidget):
         self.search_input = QLineEdit()
         self.search_input.setPlaceholderText("Search tasks...")
         self.search_input.setClearButtonEnabled(True)
-        self.search_input.setMinimumWidth(210)
-        self.search_input.setMaximumWidth(460)
+        self.search_input.setMinimumWidth(180)
+        self.search_input.setMaximumWidth(420)
+        self.search_input.setMaximumHeight(32)
         self.search_input.textChanged.connect(self.refresh)
         controls.addWidget(self.search_input, 1)
         root.addLayout(controls)
 
-        # The task list is deliberately the dominant element of this page.
+        # Task list dominates the page (target ~60–75% of vertical space).
         self.task_tabs = QTabWidget()
         self.task_tabs.setObjectName("taskTabs")
-        self.task_tabs.setMinimumHeight(350)
+        self.task_tabs.setMinimumHeight(420)
         self.task_tabs.setSizePolicy(
             QSizePolicy.Policy.Expanding,
             QSizePolicy.Policy.Expanding,
@@ -367,26 +423,28 @@ class TasksView(QWidget):
         for key, label in (
             ("active", "Active"),
             ("confirmed", "Confirmed"),
-            ("waiting", "Daily waiting"),
+            ("waiting", "Waiting reset"),
             ("all", "All tasks"),
         ):
             page = QWidget()
             page.setObjectName("taskTabPage")
             page.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
             page_layout = QVBoxLayout(page)
-            page_layout.setContentsMargins(5, 6, 5, 5)
-            page_layout.setSpacing(8)
+            page_layout.setContentsMargins(4, 4, 4, 4)
+            page_layout.setSpacing(4)
             scroll = QScrollArea()
             scroll.setObjectName("taskScroll")
             scroll.setWidgetResizable(True)
             scroll.setFrameShape(QFrame.Shape.NoFrame)
             scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+            scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
+            # Smooth pixel-based scrolling feels closer to the toggle animations.
             content = QWidget()
             content.setObjectName("taskScrollContent")
             content.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
             task_layout = QVBoxLayout(content)
-            task_layout.setContentsMargins(3, 3, 7, 3)
-            task_layout.setSpacing(10)
+            task_layout.setContentsMargins(2, 2, 6, 2)
+            task_layout.setSpacing(8)
             task_layout.addStretch(1)
             scroll.setWidget(content)
             page_layout.addWidget(scroll)
@@ -396,7 +454,7 @@ class TasksView(QWidget):
         root.addWidget(self.task_tabs, 1)
 
         footer = QHBoxLayout()
-        footer.setContentsMargins(0, 0, 0, 0)
+        footer.setContentsMargins(0, 2, 0, 0)
         self.clear_completed_button = QPushButton("Clear confirmed")
         self.clear_completed_button.setObjectName("ghost")
         self.clear_completed_button.clicked.connect(self._clear_completed)
@@ -404,7 +462,7 @@ class TasksView(QWidget):
         footer.addStretch(1)
         self.add_button = QPushButton("＋  Add new task")
         self.add_button.setObjectName("primary")
-        self.add_button.setMinimumHeight(42)
+        self.add_button.setMinimumHeight(40)
         self.add_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.add_button.clicked.connect(self._add_task)
         footer.addWidget(self.add_button)
@@ -418,7 +476,7 @@ class TasksView(QWidget):
                 widget.deleteLater()
 
     def _add_task_card(self, layout: QVBoxLayout, task: Task) -> None:
-        card = TaskCard(task, self._theme)
+        card = TaskCard(task, self._theme, card_height=self._card_height)
         card.toggled.connect(self._service.toggle)
         card.edit_requested.connect(self._edit_task)
         card.delete_requested.connect(self._delete_task)
@@ -450,7 +508,7 @@ class TasksView(QWidget):
         labels = {
             "active": "No active tasks.",
             "confirmed": "No confirmed tasks yet. Completed tasks will appear here temporarily.",
-            "waiting": "No daily tasks waiting for their reset.",
+            "waiting": "No recurring tasks waiting for their reset.",
             "all": "No tasks yet. Add one to get started.",
         }
         for key, layout in self._tab_layouts.items():

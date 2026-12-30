@@ -188,7 +188,11 @@ class Lap:
 # -------------------------------------------------------------------------- task
 @dataclass
 class Task:
-    """A task item with lightweight planning metadata."""
+    """A task item with lightweight planning metadata.
+
+    Recurring tasks use ``is_daily`` together with ``reset_interval_days``
+    (1 = every day, 2 = every 2 days / ~48h, … up to 5) and ``reset_time``.
+    """
 
     title: str
     completed: bool = False
@@ -199,9 +203,21 @@ class Task:
     created_at: str = field(default_factory=lambda: datetime.now().isoformat(timespec="seconds"))
     is_daily: bool = False
     reset_time: str = "06:00"
+    reset_interval_days: int = 1
     completed_at: str = ""
     daily_completed_date: str = ""
     daily_reset_date: str = ""
+
+    def reset_label(self) -> str:
+        """Human-readable recurrence label for badges."""
+        if not self.is_daily:
+            return ""
+        n = max(1, min(5, int(self.reset_interval_days or 1)))
+        if n == 1:
+            return f"Daily · reset {self.reset_time}"
+        if n == 2:
+            return f"Every 2 days · reset {self.reset_time}"
+        return f"Every {n} days · reset {self.reset_time}"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -214,6 +230,7 @@ class Task:
             "created_at": self.created_at,
             "is_daily": self.is_daily,
             "reset_time": self.reset_time,
+            "reset_interval_days": max(1, min(5, int(self.reset_interval_days or 1))),
             "completed_at": self.completed_at,
             "daily_completed_date": self.daily_completed_date,
             "daily_reset_date": self.daily_reset_date,
@@ -232,6 +249,11 @@ class Task:
         category = str(data.get("category", "Personal"))
         if category not in {"Personal", "Study", "Work", "Health", "Other"}:
             category = "Other"
+        try:
+            interval = int(data.get("reset_interval_days", 1))
+        except (TypeError, ValueError):
+            interval = 1
+        interval = max(1, min(5, interval))
         return cls(
             title=title,
             completed=bool(data.get("completed", False)),
@@ -242,6 +264,7 @@ class Task:
             created_at=str(data.get("created_at") or datetime.now().isoformat(timespec="seconds")),
             is_daily=bool(data.get("is_daily", False)),
             reset_time=str(data.get("reset_time") or "06:00"),
+            reset_interval_days=interval,
             completed_at=str(data.get("completed_at") or ""),
             daily_completed_date=str(data.get("daily_completed_date") or ""),
             daily_reset_date=str(data.get("daily_reset_date") or ""),

@@ -56,14 +56,32 @@ class TaskService(QObject):
 
     @staticmethod
     def _reset_boundary(task: Task, completed_at: datetime) -> datetime:
-        """Return the first configured reset strictly after completion."""
+        """Return the first configured reset strictly after completion.
+
+        ``reset_interval_days`` of 1 is classic daily behaviour. Values 2–5
+        schedule the next appearance that many calendar days later at the
+        same reset clock time (e.g. 2 ≈ every 48 hours).
+        """
         try:
             hour, minute = (int(part) for part in task.reset_time.split(":"))
             reset_today = datetime.combine(completed_at.date(), time(hour, minute))
         except (ValueError, TypeError):
             task.reset_time = "06:00"
             reset_today = datetime.combine(completed_at.date(), time(6, 0))
-        reset_day = reset_today.date() if completed_at < reset_today else reset_today.date() + timedelta(days=1)
+        try:
+            interval = max(1, min(5, int(getattr(task, "reset_interval_days", 1) or 1)))
+        except (TypeError, ValueError):
+            interval = 1
+        if interval == 1:
+            reset_day = reset_today.date() if completed_at < reset_today else reset_today.date() + timedelta(days=1)
+        else:
+            # Multi-day: next occurrence is interval full days from the
+            # completion calendar day, at the configured reset clock.
+            base = completed_at.date() + timedelta(days=interval)
+            candidate = datetime.combine(base, reset_today.time())
+            if candidate <= completed_at:
+                candidate = candidate + timedelta(days=1)
+            reset_day = candidate.date()
         return datetime.combine(reset_day, reset_today.time())
 
     @staticmethod
@@ -79,28 +97,47 @@ class TaskService(QObject):
             return fallback
 
     def add(self, title: str, category: str = "Personal", priority: str = "Medium",
-            due_date: str = "", is_daily: bool = False, reset_time: str = "06:00") -> Task | None:
+            due_date: str = "", is_daily: bool = False, reset_time: str = "06:00",
+            reset_interval_days: int = 1) -> Task | None:
         title = title.strip()
         if not title:
             return None
-        task = Task(title=title, category=category, priority=priority, due_date=due_date,
-                    is_daily=is_daily, reset_time=reset_time)
+        try:
+            interval = max(1, min(5, int(reset_interval_days)))
+        except (TypeError, ValueError):
+            interval = 1
+        task = Task(
+            title=title,
+            category=category,
+            priority=priority,
+            due_date=due_date,
+            is_daily=is_daily,
+            reset_time=reset_time,
+            reset_interval_days=interval,
+        )
         self._tasks.append(task)
         self._persist()
         self.changed.emit()
         return task
 
     def update(self, identifier: str, title: str, category: str, priority: str,
-               due_date: str, is_daily: bool = False, reset_time: str = "06:00") -> bool:
+               due_date: str, is_daily: bool = False, reset_time: str = "06:00",
+               reset_interval_days: int = 1) -> bool:
         title = title.strip()
         if not title:
             return False
+        try:
+            interval = max(1, min(5, int(reset_interval_days)))
+        except (TypeError, ValueError):
+            interval = 1
         for task in self._tasks:
             if task.identifier == identifier:
                 was_daily = task.is_daily
+                was_interval = getattr(task, "reset_interval_days", 1)
                 task.title, task.category, task.priority, task.due_date = title, category, priority, due_date
                 task.is_daily, task.reset_time = bool(is_daily), reset_time
-                if was_daily != task.is_daily:
+                task.reset_interval_days = interval
+                if was_daily != task.is_daily or was_interval != interval:
                     task.completed_at = ""
                     task.daily_completed_date = ""
                     task.daily_reset_date = ""

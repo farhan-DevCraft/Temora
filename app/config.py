@@ -20,7 +20,7 @@ from PySide6.QtCore import QObject, Signal
 from app.storage import JsonStore
 
 APP_NAME = "TrueClock"
-APP_VERSION = "1.2.5"
+APP_VERSION = "1.3.0"
 ORGANIZATION = "FarhanDevCraft"
 APP_TAGLINE = "Precision time, beautifully organised."
 
@@ -84,6 +84,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "task_confirmed_seconds": 60,
     "daily_task_confirmed_seconds": 5,
     "daily_task_reset_time": "06:00",
+    "task_card_height": 78,
     "alarm_sound": True,
     "timer_sound_id": "",
     "timer_sound_path": "",
